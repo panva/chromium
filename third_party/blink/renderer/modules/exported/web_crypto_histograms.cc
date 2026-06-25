@@ -66,6 +66,10 @@ static WebFeature AlgorithmIdToFeature(WebCryptoAlgorithmId id) {
       return WebFeature::kCryptoAlgorithmMlKem1024;
     case kWebCryptoAlgorithmIdMlKem768X25519:
       return WebFeature::kCryptoAlgorithmMlKem768X25519;
+    case kWebCryptoAlgorithmIdCShake128:
+      return WebFeature::kCryptoAlgorithmCShake128;
+    case kWebCryptoAlgorithmIdCShake256:
+      return WebFeature::kCryptoAlgorithmCShake256;
   }
 
   NOTREACHED();
@@ -118,6 +122,7 @@ void HistogramAlgorithm(ExecutionContext* context,
     case kWebCryptoAlgorithmParamsTypeEcKeyImportParams:
     case kWebCryptoAlgorithmParamsTypeAesDerivedKeyParams:
     case kWebCryptoAlgorithmParamsTypeContextParams:
+    case kWebCryptoAlgorithmParamsTypeCShakeParams:
       break;
   }
 }

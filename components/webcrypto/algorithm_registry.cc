@@ -18,6 +18,7 @@ class AlgorithmRegistry {
  public:
   AlgorithmRegistry()
       : sha_(CreateShaImplementation()),
+        shake_(CreateShakeImplementation()),
         aes_gcm_(CreateAesGcmImplementation()),
         aes_cbc_(CreateAesCbcImplementation()),
         aes_ctr_(CreateAesCtrImplementation()),
@@ -45,6 +46,9 @@ class AlgorithmRegistry {
       case blink::kWebCryptoAlgorithmIdSha384:
       case blink::kWebCryptoAlgorithmIdSha512:
         return sha_.get();
+      case blink::kWebCryptoAlgorithmIdCShake128:
+      case blink::kWebCryptoAlgorithmIdCShake256:
+        return shake_.get();
       case blink::kWebCryptoAlgorithmIdAesGcm:
         return aes_gcm_.get();
       case blink::kWebCryptoAlgorithmIdAesCbc:
@@ -91,6 +95,7 @@ class AlgorithmRegistry {
 
  private:
   const std::unique_ptr<AlgorithmImplementation> sha_;
+  const std::unique_ptr<AlgorithmImplementation> shake_;
   const std::unique_ptr<AlgorithmImplementation> aes_gcm_;
   const std::unique_ptr<AlgorithmImplementation> aes_cbc_;
   const std::unique_ptr<AlgorithmImplementation> aes_ctr_;

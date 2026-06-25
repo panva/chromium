@@ -5245,6 +5245,8 @@ enum WebFeature {
   kSVGPathElementGetPathDataNormalized = 5928,
   kDownloadFromAdScript = 5929,
   kCompositorKeyframeSnapshotMissing = 5930,
+  kCryptoAlgorithmCShake128 = 5931,
+  kCryptoAlgorithmCShake256 = 5932,
 
   // Add new features immediately above this line. Don't change the existing
   // numbers of any item, and don't reuse removed slots. Also don't add extra

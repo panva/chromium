@@ -510,6 +510,42 @@ constexpr auto kAlgorithmIdToInfo = std::to_array<WebCryptoAlgorithmInfo>({
          kWebCryptoAlgorithmParamsTypeNone,   // Decapsulate
          kWebCryptoAlgorithmParamsTypeNone,   // GetPublicKey
      }},
+    {// Index 25
+     "cSHAKE128",
+     {
+         WebCryptoAlgorithmInfo::kUndefined,        // Encrypt
+         WebCryptoAlgorithmInfo::kUndefined,        // Decrypt
+         WebCryptoAlgorithmInfo::kUndefined,        // Sign
+         WebCryptoAlgorithmInfo::kUndefined,        // Verify
+         kWebCryptoAlgorithmParamsTypeCShakeParams,  // Digest
+         WebCryptoAlgorithmInfo::kUndefined,        // GenerateKey
+         WebCryptoAlgorithmInfo::kUndefined,        // ImportKey
+         WebCryptoAlgorithmInfo::kUndefined,        // GetKeyLength
+         WebCryptoAlgorithmInfo::kUndefined,        // DeriveBits
+         WebCryptoAlgorithmInfo::kUndefined,        // WrapKey
+         WebCryptoAlgorithmInfo::kUndefined,        // UnwrapKey
+         WebCryptoAlgorithmInfo::kUndefined,        // Encapsulate
+         WebCryptoAlgorithmInfo::kUndefined,        // Decapsulate
+         WebCryptoAlgorithmInfo::kUndefined,        // GetPublicKey
+     }},
+    {// Index 26
+     "cSHAKE256",
+     {
+         WebCryptoAlgorithmInfo::kUndefined,        // Encrypt
+         WebCryptoAlgorithmInfo::kUndefined,        // Decrypt
+         WebCryptoAlgorithmInfo::kUndefined,        // Sign
+         WebCryptoAlgorithmInfo::kUndefined,        // Verify
+         kWebCryptoAlgorithmParamsTypeCShakeParams,  // Digest
+         WebCryptoAlgorithmInfo::kUndefined,        // GenerateKey
+         WebCryptoAlgorithmInfo::kUndefined,        // ImportKey
+         WebCryptoAlgorithmInfo::kUndefined,        // GetKeyLength
+         WebCryptoAlgorithmInfo::kUndefined,        // DeriveBits
+         WebCryptoAlgorithmInfo::kUndefined,        // WrapKey
+         WebCryptoAlgorithmInfo::kUndefined,        // UnwrapKey
+         WebCryptoAlgorithmInfo::kUndefined,        // Encapsulate
+         WebCryptoAlgorithmInfo::kUndefined,        // Decapsulate
+         WebCryptoAlgorithmInfo::kUndefined,        // GetPublicKey
+     }},
 });
 
 // Initializing the algorithmIdToInfo table above depends on knowing the enum
@@ -544,7 +580,11 @@ static_assert(kWebCryptoAlgorithmIdMlKem1024 == 23,
               "ML-KEM-1024 id must match");
 static_assert(kWebCryptoAlgorithmIdMlKem768X25519 == 24,
               "MLKEM768-X25519 id must match");
-static_assert(kWebCryptoAlgorithmIdLast == 24, "last id must match");
+static_assert(kWebCryptoAlgorithmIdCShake128 == 25,
+              "cSHAKE128 id must match");
+static_assert(kWebCryptoAlgorithmIdCShake256 == 26,
+              "cSHAKE256 id must match");
+static_assert(kWebCryptoAlgorithmIdLast == 26, "last id must match");
 static_assert(13 == kWebCryptoOperationLast,
               "the parameter mapping needs to be updated");
 
@@ -734,6 +774,14 @@ const WebCryptoContextParams* WebCryptoAlgorithm::ContextParams() const {
   return nullptr;
 }
 
+const WebCryptoCShakeParams* WebCryptoAlgorithm::CShakeParams() const {
+  DCHECK(!IsNull());
+  if (ParamsType() == kWebCryptoAlgorithmParamsTypeCShakeParams) {
+    return static_cast<WebCryptoCShakeParams*>(private_->params.get());
+  }
+  return nullptr;
+}
+
 bool WebCryptoAlgorithm::IsHash(WebCryptoAlgorithmId id) {
   switch (id) {
     case kWebCryptoAlgorithmIdSha1:
@@ -762,6 +810,8 @@ bool WebCryptoAlgorithm::IsHash(WebCryptoAlgorithmId id) {
     case kWebCryptoAlgorithmIdMlKem768:
     case kWebCryptoAlgorithmIdMlKem1024:
     case kWebCryptoAlgorithmIdMlKem768X25519:
+    case kWebCryptoAlgorithmIdCShake128:
+    case kWebCryptoAlgorithmIdCShake256:
       return false;
   }
 }
@@ -794,6 +844,8 @@ bool WebCryptoAlgorithm::IsKdf(WebCryptoAlgorithmId id) {
     case kWebCryptoAlgorithmIdMlKem768:
     case kWebCryptoAlgorithmIdMlKem1024:
     case kWebCryptoAlgorithmIdMlKem768X25519:
+    case kWebCryptoAlgorithmIdCShake128:
+    case kWebCryptoAlgorithmIdCShake256:
       return false;
   }
 }
@@ -826,6 +878,8 @@ bool WebCryptoAlgorithm::IsMlDsa(WebCryptoAlgorithmId id) {
     case kWebCryptoAlgorithmIdMlKem768:
     case kWebCryptoAlgorithmIdMlKem1024:
     case kWebCryptoAlgorithmIdMlKem768X25519:
+    case kWebCryptoAlgorithmIdCShake128:
+    case kWebCryptoAlgorithmIdCShake256:
       return false;
   }
 }
@@ -868,6 +922,8 @@ bool WebCryptoAlgorithm::IsAsymmetric(WebCryptoAlgorithmId id) {
     case kWebCryptoAlgorithmIdSha256:
     case kWebCryptoAlgorithmIdSha384:
     case kWebCryptoAlgorithmIdSha512:
+    case kWebCryptoAlgorithmIdCShake128:
+    case kWebCryptoAlgorithmIdCShake256:
       return false;
   }
 }

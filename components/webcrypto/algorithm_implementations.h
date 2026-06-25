@@ -15,6 +15,7 @@ namespace webcrypto {
 class AlgorithmImplementation;
 
 std::unique_ptr<AlgorithmImplementation> CreateShaImplementation();
+std::unique_ptr<AlgorithmImplementation> CreateShakeImplementation();
 std::unique_ptr<AlgorithmImplementation> CreateAesCbcImplementation();
 std::unique_ptr<AlgorithmImplementation> CreateAesCtrImplementation();
 std::unique_ptr<AlgorithmImplementation> CreateAesGcmImplementation();

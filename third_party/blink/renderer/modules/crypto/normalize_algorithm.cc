@@ -97,7 +97,9 @@ constexpr AlgorithmNameMappingArray kAlgorithmNameMappings = {{
     {"RSA-OAEP", 8, kWebCryptoAlgorithmIdRsaOaep},
     {"ML-DSA-44", 9, kWebCryptoAlgorithmIdMlDsa44},
     {"ML-DSA-65", 9, kWebCryptoAlgorithmIdMlDsa65},
+    {"CSHAKE256", 9, kWebCryptoAlgorithmIdCShake256},
     {"ML-DSA-87", 9, kWebCryptoAlgorithmIdMlDsa87},
+    {"CSHAKE128", 9, kWebCryptoAlgorithmIdCShake128},
     {"ML-KEM-768", 10, kWebCryptoAlgorithmIdMlKem768},
     {"ML-KEM-1024", 11, kWebCryptoAlgorithmIdMlKem1024},
     {"MLKEM768-X25519", 15, kWebCryptoAlgorithmIdMlKem768X25519},
@@ -215,7 +217,9 @@ std::optional<WebCryptoAlgorithmId> LookupAlgorithmIdByName(
   if ((id == kWebCryptoAlgorithmIdChaCha20Poly1305 ||
        WebCryptoAlgorithm::IsMlDsa(id) || id == kWebCryptoAlgorithmIdMlKem768 ||
        id == kWebCryptoAlgorithmIdMlKem1024 ||
-       id == kWebCryptoAlgorithmIdMlKem768X25519) &&
+       id == kWebCryptoAlgorithmIdMlKem768X25519 ||
+       id == kWebCryptoAlgorithmIdCShake128 ||
+       id == kWebCryptoAlgorithmIdCShake256) &&
       !RuntimeEnabledFeatures::WebCryptoPQCEnabled(
           ExecutionContext::From(isolate->GetCurrentContext()))) {
     return std::nullopt;
@@ -590,6 +594,33 @@ bool ParseAlgorithmIdentifier(v8::Isolate*,
                               ErrorContext,
                               ExceptionState&);
 
+std::optional<WebCryptoAlgorithmId> LookupAlgorithmIdFromIdentifier(
+    v8::Isolate* isolate,
+    const V8AlgorithmIdentifier& raw,
+    ExceptionState& exception_state) {
+  if (raw.IsString()) {
+    return LookupAlgorithmIdByName(isolate, raw.GetAsString());
+  }
+
+  Dictionary params(raw.GetAsObject());
+  if (exception_state.HadException()) {
+    return std::nullopt;
+  }
+
+  std::optional<String> algorithm_name =
+      params.Get<IDLString>("name", exception_state);
+  if (exception_state.HadException() || !algorithm_name.has_value()) {
+    return std::nullopt;
+  }
+
+  return LookupAlgorithmIdByName(isolate, *algorithm_name);
+}
+
+bool IsCShakeAlgorithm(WebCryptoAlgorithmId id) {
+  return id == kWebCryptoAlgorithmIdCShake128 ||
+         id == kWebCryptoAlgorithmIdCShake256;
+}
+
 bool ParseHash(v8::Isolate* isolate,
                const Dictionary& raw,
                WebCryptoAlgorithm& hash,
@@ -603,8 +634,30 @@ bool ParseHash(v8::Isolate* isolate,
   }
 
   context.Add("hash");
-  return ParseAlgorithmIdentifier(isolate, *raw_hash, kWebCryptoOperationDigest,
-                                  hash, context, exception_state);
+  std::optional<WebCryptoAlgorithmId> hash_id =
+      LookupAlgorithmIdFromIdentifier(isolate, *raw_hash, exception_state);
+  if (exception_state.HadException()) {
+    return false;
+  }
+
+  if (hash_id && IsCShakeAlgorithm(*hash_id)) {
+    SetNotSupportedError(context.ToString("Unsupported hash algorithm"),
+                         exception_state);
+    return false;
+  }
+
+  if (!ParseAlgorithmIdentifier(isolate, *raw_hash, kWebCryptoOperationDigest,
+                                hash, context, exception_state)) {
+    return false;
+  }
+
+  if (!WebCryptoAlgorithm::IsHash(hash.Id())) {
+    SetNotSupportedError(context.ToString("Unsupported hash algorithm"),
+                         exception_state);
+    return false;
+  }
+
+  return true;
 }
 
 // Defined by the WebCrypto spec as:
@@ -1038,6 +1091,42 @@ bool ParseContextParams(const Dictionary& raw,
   return true;
 }
 
+// Defined by the WebCrypto Modern Algorithms draft as:
+//
+//     dictionary CShakeParams : Algorithm {
+//       [EnforceRange] required unsigned long outputLength;
+//       BufferSource functionName;
+//       BufferSource customization;
+//     };
+bool ParseCShakeParams(const Dictionary& raw,
+                       std::unique_ptr<WebCryptoAlgorithmParams>& params,
+                       const ErrorContext& context,
+                       ExceptionState& exception_state) {
+  uint32_t output_length_bits;
+  if (!GetUint32(raw, "outputLength", output_length_bits, context,
+                 exception_state)) {
+    return false;
+  }
+
+  bool has_function_name;
+  std::vector<uint8_t> function_name;
+  if (!GetOptionalBufferSource(raw, "functionName", has_function_name,
+                               function_name, context, exception_state)) {
+    return false;
+  }
+
+  bool has_customization;
+  std::vector<uint8_t> customization;
+  if (!GetOptionalBufferSource(raw, "customization", has_customization,
+                               customization, context, exception_state)) {
+    return false;
+  }
+
+  params = std::make_unique<WebCryptoCShakeParams>(
+      output_length_bits, std::move(function_name), std::move(customization));
+  return true;
+}
+
 bool ParseAlgorithmParams(v8::Isolate* isolate,
                           const Dictionary& raw,
                           WebCryptoAlgorithmParamsType type,
@@ -1105,6 +1194,9 @@ bool ParseAlgorithmParams(v8::Isolate* isolate,
     case kWebCryptoAlgorithmParamsTypeContextParams:
       context.Add("ContextParams");
       return ParseContextParams(raw, params, context, exception_state);
+    case kWebCryptoAlgorithmParamsTypeCShakeParams:
+      context.Add("CShakeParams");
+      return ParseCShakeParams(raw, params, context, exception_state);
   }
   NOTREACHED();
 }

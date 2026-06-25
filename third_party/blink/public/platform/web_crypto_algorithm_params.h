@@ -436,6 +436,33 @@ class WebCryptoContextParams : public WebCryptoAlgorithmParams {
   const std::optional<std::vector<unsigned char>> context_;
 };
 
+class WebCryptoCShakeParams : public WebCryptoAlgorithmParams {
+ public:
+  WebCryptoCShakeParams(uint32_t output_length_bits,
+                        std::vector<unsigned char> function_name,
+                        std::vector<unsigned char> customization)
+      : output_length_bits_(output_length_bits),
+        function_name_(std::move(function_name)),
+        customization_(std::move(customization)) {}
+
+  WebCryptoAlgorithmParamsType GetType() const override {
+    return kWebCryptoAlgorithmParamsTypeCShakeParams;
+  }
+
+  uint32_t OutputLengthBits() const { return output_length_bits_; }
+  const std::vector<unsigned char>& FunctionName() const {
+    return function_name_;
+  }
+  const std::vector<unsigned char>& Customization() const {
+    return customization_;
+  }
+
+ private:
+  const uint32_t output_length_bits_;
+  const std::vector<unsigned char> function_name_;
+  const std::vector<unsigned char> customization_;
+};
+
 }  // namespace blink
 
 #endif  // THIRD_PARTY_BLINK_PUBLIC_PLATFORM_WEB_CRYPTO_ALGORITHM_PARAMS_H_

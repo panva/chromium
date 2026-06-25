@@ -49,6 +49,7 @@ static_library("webcrypto") {
     "algorithms/secret_key_util.cc",
     "algorithms/secret_key_util.h",
     "algorithms/sha.cc",
+    "algorithms/shake.cc",
     "algorithms/util.cc",
     "algorithms/util.h",
     "algorithms/x25519.cc",

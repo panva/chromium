@@ -2,6 +2,7 @@ This Virtual Test suite is for testing enabling of additional WebCrypto
 algorithms, specifically:
 
 * ChaCha20-Poly1305
+* cSHAKE
 * ML-DSA
 * ML-KEM
 

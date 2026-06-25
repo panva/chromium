@@ -86,7 +86,9 @@ enum WebCryptoAlgorithmId {
   kWebCryptoAlgorithmIdMlKem768,
   kWebCryptoAlgorithmIdMlKem1024,
   kWebCryptoAlgorithmIdMlKem768X25519,
-  kWebCryptoAlgorithmIdLast = kWebCryptoAlgorithmIdMlKem768X25519,
+  kWebCryptoAlgorithmIdCShake128,
+  kWebCryptoAlgorithmIdCShake256,
+  kWebCryptoAlgorithmIdLast = kWebCryptoAlgorithmIdCShake256,
 };
 
 enum WebCryptoNamedCurve {
@@ -116,6 +118,7 @@ enum WebCryptoAlgorithmParamsType {
   kWebCryptoAlgorithmParamsTypeHkdfParams,
   kWebCryptoAlgorithmParamsTypePbkdf2Params,
   kWebCryptoAlgorithmParamsTypeContextParams,
+  kWebCryptoAlgorithmParamsTypeCShakeParams,
 };
 
 struct WebCryptoAlgorithmInfo {
@@ -150,6 +153,7 @@ class WebCryptoAesDerivedKeyParams;
 class WebCryptoHkdfParams;
 class WebCryptoPbkdf2Params;
 class WebCryptoContextParams;
+class WebCryptoCShakeParams;
 
 class WebCryptoAlgorithmParams;
 class WebCryptoAlgorithmPrivate;
@@ -211,6 +215,7 @@ class BLINK_PLATFORM_EXPORT WebCryptoAlgorithm {
   const WebCryptoHkdfParams* HkdfParams() const;
   const WebCryptoPbkdf2Params* Pbkdf2Params() const;
   const WebCryptoContextParams* ContextParams() const;
+  const WebCryptoCShakeParams* CShakeParams() const;
 
   // Returns true if the provided algorithm ID is for a hash (in other words,
   // SHA-*)
