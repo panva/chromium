@@ -22,18 +22,16 @@ namespace {
 
 bssl::boringssl_keccak_config_t GetShakeConfig(
     blink::WebCryptoAlgorithmId id) {
-  if (id == blink::kWebCryptoAlgorithmIdCShake128) {
+  if (id == blink::kWebCryptoAlgorithmIdShake128) {
     return bssl::boringssl_shake128;
   }
 
-  DCHECK_EQ(id, blink::kWebCryptoAlgorithmIdCShake256);
+  DCHECK_EQ(id, blink::kWebCryptoAlgorithmIdShake256);
   return bssl::boringssl_shake256;
 }
 
-bool HasSupportedCShakeParams(const blink::WebCryptoAlgorithm& algorithm) {
-  const blink::WebCryptoCShakeParams* params = algorithm.CShakeParams();
-  return params && params->FunctionName().empty() &&
-         params->Customization().empty();
+bool HasSupportedShakeParams(const blink::WebCryptoAlgorithm& algorithm) {
+  return algorithm.ShakeParams() != nullptr;
 }
 
 class ShakeImplementation : public AlgorithmImplementation {
@@ -41,14 +39,9 @@ class ShakeImplementation : public AlgorithmImplementation {
   Status Digest(const blink::WebCryptoAlgorithm& algorithm,
                 base::span<const uint8_t> data,
                 std::vector<uint8_t>* buffer) const override {
-    const blink::WebCryptoCShakeParams* params = algorithm.CShakeParams();
+    const blink::WebCryptoShakeParams* params = algorithm.ShakeParams();
     if (!params) {
       return Status::ErrorUnexpected();
-    }
-
-    if (!params->FunctionName().empty() || !params->Customization().empty()) {
-      return Status::ErrorUnsupported(
-          "cSHAKE functionName and customization are not supported");
     }
 
     const size_t output_length_bits = params->OutputLengthBits();
@@ -68,7 +61,7 @@ class ShakeImplementation : public AlgorithmImplementation {
                 const blink::WebCryptoAlgorithm& algorithm,
                 std::optional<unsigned int>) const override {
     return op == blink::kWebCryptoOperationDigest &&
-           HasSupportedCShakeParams(algorithm);
+           HasSupportedShakeParams(algorithm);
   }
 };
 

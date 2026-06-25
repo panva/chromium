@@ -46,8 +46,8 @@ class AlgorithmRegistry {
       case blink::kWebCryptoAlgorithmIdSha384:
       case blink::kWebCryptoAlgorithmIdSha512:
         return sha_.get();
-      case blink::kWebCryptoAlgorithmIdCShake128:
-      case blink::kWebCryptoAlgorithmIdCShake256:
+      case blink::kWebCryptoAlgorithmIdShake128:
+      case blink::kWebCryptoAlgorithmIdShake256:
         return shake_.get();
       case blink::kWebCryptoAlgorithmIdAesGcm:
         return aes_gcm_.get();
